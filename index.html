@@ -134,7 +134,7 @@ const voice=voiceBlob&&await media('audio',voiceBlob),music=musicBlob&&await med
 function wire(m,vol){if(!m.node){m.node=ac.createMediaElementSource(m);m.gain=ac.createGain();m.node.connect(m.gain)}m.gain.disconnect();m.gain.gain.value=vol;m.gain.connect(out);nodes.push(m)}
 order.forEach(v=>wire(v,voice?0:1));
 if(voice){wire(voice,1);audios.push(voice)}if(music){music.loop=true;wire(music,+$('vol').value);audios.push(music)}
-let total=order.reduce((s,v)=>s+(isFinite(v.duration)?v.duration:0),0)||62;if(voice&&isFinite(voice.duration)&&voice.duration>0)total=voice.duration;total=Math.min(68,Math.max(61,total));
+let total=order.reduce((s,v)=>s+(isFinite(v.duration)?v.duration:0),0)||62;if(voice&&isFinite(voice.duration)&&voice.duration>0)total=voice.duration;total=Math.min(68,Math.max(61,total));if(voice&&isFinite(voice.duration)&&voice.duration>0)voice.playbackRate=Math.min(1.25,Math.max(.8,voice.duration/total));
 const words=$('script').value.trim().split(/\s+/).filter(Boolean),n=$('sub').value==='mot'?1:4,chunks=[];if($('sub').value)for(let i=0;i<words.length;i+=n)chunks.push(words.slice(i,i+n).join(' '));
 const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
 const stream=new MediaStream([...c.captureStream(24).getVideoTracks(),...out.stream.getAudioTracks()]),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:4e6}),data=[];rec.ondataavailable=e=>data.push(e.data);
