@@ -212,7 +212,8 @@ const langMap={fr:'french',en:'english',es:'spanish',de:'german'};
 const out=await transcriber(audio,{language:langMap[$('lang').value]||'french',task:'transcribe',chunk_length_s:30,stride_length_s:5});
 previous=$('script').value;$('script').value=(out.text||'').trim().slice(0,2000);count();say('✅ Transcription terminée : relis et corrige ton script.')}
 catch(x){say('⚠️ Transcription impossible sur cet appareil : '+x.message)}};
-$('checklinks').onclick=async()=>{const urls=[...document.querySelectorAll('#links input')].map(i=>i.value.trim()).filter(Boolean);
+const importedLinks=new Set();
+$('checklinks').onclick=async()=>{const urls=[...document.querySelectorAll('#links input')].map(i=>i.value.trim()).filter(u=>u&&!importedLinks.has(u));
 if(!urls.length){$('linkmsg').textContent='Colle d’abord un lien.';return}
 $('linkmsg').textContent='⬇ Récupération sans filigrane… ça peut prendre une minute si le serveur gratuit se réveille.';
 const lines=[],got=[];
@@ -222,7 +223,7 @@ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),240000);
 const r=await fetch(GATEWAY+'/download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:u}),signal:ctl.signal});clearTimeout(to);
 if(!r.ok)throw Error('serveur '+r.status);const blob=await r.blob();
 if(blob.size<50000||!(blob.type||'').includes('video'))throw Error('vidéo introuvable');
-got.push(new File([blob],'video-lien-'+(i+1)+'.mp4',{type:'video/mp4'}));lines.push('✅ Sans filigrane : '+title)}
+importedLinks.add(u);got.push(new File([blob],'video-lien-'+(i+1)+'.mp4',{type:'video/mp4'}));lines.push('✅ Sans filigrane : '+title)}
 catch(x){lines.push('⚠️ Impossible de récupérer (privée ou bloquée) : '+title+' — importe le fichier ci-dessous.')}}
 got.forEach(f=>{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;v.playsInline=true;v.muted=true;v.style.cssText='width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000';$('linkprev').append(v)});
 if(got.length){const dt=new DataTransfer();[...$('files').files].forEach(f=>dt.items.add(f));got.forEach(f=>dt.items.add(f));
