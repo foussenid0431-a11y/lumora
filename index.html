@@ -284,7 +284,7 @@ if(!r.ok)throw Error('serveur '+r.status);const blob=await r.blob();
 if(blob.size<50000||!(blob.type||'').includes('video'))throw Error('vidéo introuvable');
 importedLinks.add(u);got.push(new File([blob],'video-lien-'+(i+1)+'.mp4',{type:'video/mp4'}));lines.push('✅ Sans filigrane : '+title)}
 catch(x){lines.push('⚠️ Impossible de récupérer (privée ou bloquée) : '+title+' — importe le fichier ci-dessous.')}}
-got.forEach(f=>{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;v.playsInline=true;v.muted=true;v.autoplay=true;v.loop=true;v.play().catch(()=>{});v.style.cssText='width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000';$('linkprev').append(v)});
+got.forEach(f=>{const v=document.createElement('video');v.src=URL.createObjectURL(f);v.controls=true;v.playsInline=true;v.muted=true;v.autoplay=true;v.loop=true;v.addEventListener('loadeddata',()=>{try{v.currentTime=0.6}catch{}});v.play().catch(()=>{});v.style.cssText='width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000';$('linkprev').append(v)});
 if(got.length){const dt=new DataTransfer();[...$('files').files].forEach(f=>dt.items.add(f));got.forEach(f=>dt.items.add(f));
 $('files').files=dt.files;$('files').dispatchEvent(new Event('change'));
 lines.push('🎬 Vidéo(s) ajoutée(s) au montage : passe à l’étape Hook.')}
