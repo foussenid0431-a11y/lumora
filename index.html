@@ -52,7 +52,7 @@ if(!r.ok)throw Error('IA gratuite indisponible ('+r.status+'). Réessaie dans un
 const d=await r.json();text=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content}
 if(!text||!text.trim())throw Error('L’IA n’a rien renvoyé, réessaie.');
 previous=$('script').value;$('script').value=text.trim().slice(0,2000);count();say('Script prêt ✅')}catch(x){say(x.message)}}
-$('gen').onclick=()=>ai('Écris une narration captivante pour une vidéo verticale de 62 secondes maximum, environ 150 mots, accroche forte dès la première phrase, enchaînement sans pauses, dénouement à la fin, dans la langue du marché choisi : '+$('lang').value+'. Thème : '+($('info').value||$('script').value||'vidéo virale grand public, animaux et émotion')+'.',clips.slice(0,4).map(frame));
+$('gen').onclick=()=>ai('Écris une narration captivante pour une vidéo verticale de 62 secondes maximum, entre 170 et 190 mots, pas moins, accroche forte dès la première phrase, enchaînement sans pauses, dénouement à la fin, dans la langue du marché choisi : '+$('lang').value+'. Thème : '+($('info').value||$('script').value||'vidéo virale grand public, animaux et émotion')+'.',clips.slice(0,4).map(frame));
 $('adapt').onclick=()=>ai('Réécris ce script pour le public : '+$('aud').value+'. Adapte lieux, expressions, monnaies et unités, garde la durée.\n'+$('script').value);
 $('opt').onclick=()=>ai('Optimise ce script. Instructions : '+$('info').value+'\n'+$('script').value);
 $('undo').onclick=()=>{$('script').value=previous;count()};
@@ -81,7 +81,9 @@ const type=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>Media
 const stream=new MediaStream([...c.captureStream(30).getVideoTracks(),...out.stream.getAudioTracks()]),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6e6}),data=[];rec.ondataavailable=e=>data.push(e.data);
 let i=0,v=order[0];v.currentTime=0;await v.play();for(const a of audios){a.currentTime=0;await a.play()}rec.start();const start=performance.now();
 await new Promise(done=>{const tick=()=>{const t=(performance.now()-start)/1000;if(t>=total)return done();
-if(v.ended){v=order[++i%order.length];v.currentTime=0;v.play()}
+const segDur=total/order.length,segIdx=Math.min(order.length-1,Math.floor(t/segDur));
+if(segIdx!==i||v.ended){const old=v;i=segIdx;v=order[i];const within=t-i*segDur;
+v.currentTime=Math.min(Math.max(0,(v.duration||segDur)-segDur),within);v.play();if(old!==v)old.pause()}
 if(v.readyState>1)draw(v,chunks[Math.floor(t/total*chunks.length)]||'');say('Rendu '+Math.round(t/total*100)+' % — garde l’écran ouvert');requestAnimationFrame(tick)};tick()});
 await new Promise(r=>{rec.onstop=r;rec.stop()});
 const finalBlob=new Blob(data,{type});const url=URL.createObjectURL(finalBlob),ext=type.includes('mp4')?'mp4':'webm';if(window.saveLastCreation)saveLastCreation(finalBlob);
